@@ -313,3 +313,46 @@ llegadas ──► Cola pendientes ──► Recepcion (urgencias: Cola, general
 
 \* O(1) promedio por el `Map`.
 \*\* Revertir o reaplicar una acción ejecuta la operación inversa sobre la lista: eliminar una atención por referencia o reinsertarla después de su anterior es O(n). Las operaciones sobre las pilas son O(1).
+
+---
+
+# Día 3: Recursión
+
+## MiniReto 9: El catálogo de servicios anidado
+
+### Diseño de cada función (antes de programar)
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| `contarServicios(cat)` | Categoría sin subcategorías: devuelve `cat.servicios.length` (el `for...of` no itera) | Llamar sobre cada subcategoría, que es un catálogo más pequeño | `servicios.length + Σ contarServicios(sub)` |
+| `listarCatalogo(cat, nivel)` | Sin subcategorías: imprime el nombre y sus servicios con sangría `"  ".repeat(nivel)` | Llamar con cada subcategoría y `nivel + 1` | El orden de impresión (nombre → servicios → subcategorías) construye la jerarquía |
+| `profundidad(cat)` | Sin subcategorías: `1` | Profundidad de cada subcategoría | `1 + max(profundidad(sub))` |
+
+Ninguna función usa ciclos anidados de profundidad fija: el único `for...of` recorre las subcategorías *del nivel actual*, y la recursión baja a los demás niveles.
+
+### Resultados (`node pruebas/catalogo.js`)
+
+- `contarServicios(catalogo)` = **9**
+- `profundidad(catalogo)` = **3** (Patitas → Consultas → Especializada)
+- Al agregar **Oftalmología** (un servicio) dentro de Especializada, sin tocar el código: `contarServicios` = **10**, `profundidad` = **4**, y `listarCatalogo` la muestra con la sangría correcta.
+
+### Traza de la pila de llamadas: `contarServicios(Cirugías)`
+
+```
+contarServicios(Cirugías)                     total = 0 (sin servicios propios)
+│  pila: [Cirugías]
+├─► contarServicios(Esterilización)           total = 2 (Gata, Perra)
+│     pila: [Cirugías, Esterilización]
+│     sin subcategorías → caso base
+│   ◄── devuelve 2                            Cirugías: total = 0 + 2 = 2
+│  pila: [Cirugías]
+├─► contarServicios(Limpieza dental)          total = 1 (Con anestesia)
+│     pila: [Cirugías, Limpieza dental]
+│     sin subcategorías → caso base
+│   ◄── devuelve 1                            Cirugías: total = 2 + 1 = 3
+│  pila: [Cirugías]
+◄── devuelve 3
+pila: []
+```
+
+La pila de llamadas nunca supera la profundidad del árbol: la profundidad máxima es 2 marcos para Cirugías y 3 para el catálogo completo.

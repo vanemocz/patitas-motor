@@ -40,6 +40,7 @@ node pruebas/cola.js          # MiniReto 5: cola FIFO y medición vs. arreglo
 node pruebas/recepcion.js     # MiniReto 6: simulación vs. cálculo manual
 node pruebas/editor.js        # MiniReto 7: pila y deshacer/rehacer
 node pruebas/simulacion.js    # MiniReto 8: simulación integrada
+node pruebas/catalogo.js      # MiniRetos 9-10: catálogo recursivo
 ```
 
 El proceso de diseño (diagramas, casos borde y complejidades) está en [`bitacora.md`](bitacora.md).
