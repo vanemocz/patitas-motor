@@ -46,6 +46,55 @@ class ListaEnlazada {
     return resultado;
   }
 
+  // O(n): devuelve el primer dato que cumple condicion(dato), o null.
+  buscar(condicion) {
+    let actual = this.cabeza;
+    while (actual !== null) {
+      if (condicion(actual.dato)) return actual.dato;
+      actual = actual.siguiente;
+    }
+    return null;
+  }
+
+  // O(n): inserta un nodo después del primer nodo que cumple la condición.
+  // Devuelve true si insertó, false si ningún nodo cumple.
+  insertarDespuesDe(condicion, dato) {
+    let actual = this.cabeza;
+    while (actual !== null && !condicion(actual.dato)) {
+      actual = actual.siguiente;
+    }
+    if (actual === null) return false;
+
+    const nuevo = new Nodo(dato);
+    nuevo.siguiente = actual.siguiente;
+    actual.siguiente = nuevo;
+    if (actual === this.cola) this.cola = nuevo;
+    this.tamanio++;
+    return true;
+  }
+
+  // O(n): elimina el primer nodo que cumple la condición y devuelve su dato, o null.
+  // Recorre con dos referencias (anterior y actual) para poder "puentear" el nodo.
+  eliminar(condicion) {
+    let anterior = null;
+    let actual = this.cabeza;
+    while (actual !== null && !condicion(actual.dato)) {
+      anterior = actual;
+      actual = actual.siguiente;
+    }
+    if (actual === null) return null; // lista vacía o no existe
+
+    if (anterior === null) {
+      this.cabeza = actual.siguiente; // eliminar la cabeza
+    } else {
+      anterior.siguiente = actual.siguiente; // nodo intermedio o cola
+    }
+    if (actual === this.cola) this.cola = anterior; // eliminar la cola
+    actual.siguiente = null;
+    this.tamanio--;
+    return actual.dato;
+  }
+
   // O(1)
   estaVacia() {
     return this.tamanio === 0;

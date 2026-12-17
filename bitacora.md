@@ -71,3 +71,57 @@ Caso especial: en una lista vacía, después de la primera inserción `cabeza` y
 | `obtenerTamanio()` | O(1) | `tamanio` se actualiza en cada inserción |
 
 Las pruebas (`node pruebas/lista.js`) cubren los seis casos de las tablas y, después de cada operación, verifican `cabeza`, `cola`, `tamanio` y que `tamanio` coincida con los nodos contados al recorrer la cadena.
+
+---
+
+## MiniReto 3: Corregir el historial sin romper la cadena
+
+### Dibujos previos: los tres casos de eliminación
+
+Recorrido con dos referencias: `anterior` y `actual`. Cuando `actual` cumple la condición se "puentea".
+
+**1. Eliminar la cabeza** (`anterior === null`)
+```
+Antes:   cabeza → [A] → [B] → [C] ← cola
+Después: cabeza ────────→ [B] → [C] ← cola        cabeza = A.siguiente
+                 [A] (desconectado, A.siguiente = null)
+```
+Si A era el único nodo, `cabeza` queda en `null`, y como A también era la cola, `cola = anterior = null`.
+
+**2. Eliminar un nodo intermedio**
+```
+Antes:   cabeza → [A] → [B] → [C] ← cola
+Después: cabeza → [A] ────────→ [C] ← cola        A.siguiente = B.siguiente
+```
+
+**3. Eliminar la cola** (`actual === cola`)
+```
+Antes:   cabeza → [A] → [B] → [C] ← cola
+Después: cabeza → [A] → [B] ← cola                B.siguiente = null, cola = B
+                         └─► null
+```
+
+### Complejidad
+
+| Operación | Tiempo | Nota |
+|---|---|---|
+| `buscar(condicion)` | O(n) | Peor caso: no existe o está al final |
+| `insertarDespuesDe(condicion, dato)` | O(n) | Buscar es O(n); enlazar es O(1) |
+| `eliminar(condicion)` | O(n) | Buscar es O(n); puentear es O(1) |
+| Eliminar la cabeza | O(1) | Se encuentra en el primer paso |
+| Eliminar la cola | **O(n)** | Ver abajo |
+
+### ¿Por qué eliminar la cola requiere recorrer la lista?
+
+Aunque tengamos la referencia `cola`, en una lista **simplemente** enlazada cada nodo solo conoce a su `siguiente`, no a su anterior. Para eliminar C hay que modificar `B.siguiente = null` y mover `cola` a B, pero la única forma de llegar a B es empezar en la cabeza y avanzar hasta encontrar el nodo cuyo `siguiente` es la cola. Eso son n−1 pasos: O(n). Una lista **doblemente** enlazada (con referencia `anterior` en cada nodo) lo haría en O(1).
+
+### Pruebas (`node pruebas/correcciones.js`)
+
+1. Eliminar en una lista vacía: devuelve `null`, la lista queda igual.
+2. Eliminar el único nodo: `cabeza` y `cola` quedan en `null`.
+3. Eliminar la cabeza.
+4. Eliminar la cola: la nueva cola tiene `siguiente === null`.
+5. Eliminar algo que no existe: devuelve `null` y no modifica la lista.
+6. Insertar después de la cola: `cola` se actualiza.
+
+Después de cada prueba se verifican `cabeza`, `cola`, `tamanio` y el número de nodos alcanzables desde la cabeza (no quedan nodos inalcanzables contados).
