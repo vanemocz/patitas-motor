@@ -95,6 +95,54 @@ class ListaEnlazada {
     return actual.dato;
   }
 
+  // O(n) tiempo, O(1) memoria: suma iterativa de dato.costo.
+  costoTotal() {
+    let total = 0;
+    this.recorrer((dato) => (total += dato.costo));
+    return total;
+  }
+
+  // ------------------------------------------------ Versiones recursivas (MiniReto 11)
+  // "Una lista es un nodo seguido de otra lista más pequeña".
+  // Caso base en todas: nodo === null (lista vacía).
+  // Todas usan O(n) de memoria en la pila de llamadas: un marco por nodo.
+
+  tamanioRecursivo() {
+    return this._tamanioDesde(this.cabeza);
+  }
+  _tamanioDesde(nodo) {
+    if (nodo === null) return 0;
+    return 1 + this._tamanioDesde(nodo.siguiente);
+  }
+
+  costoTotalRecursivo() {
+    return this._costoDesde(this.cabeza);
+  }
+  _costoDesde(nodo) {
+    if (nodo === null) return 0;
+    return nodo.dato.costo + this._costoDesde(nodo.siguiente);
+  }
+
+  buscarRecursivo(condicion) {
+    return this._buscarDesde(this.cabeza, condicion);
+  }
+  _buscarDesde(nodo, condicion) {
+    if (nodo === null) return null;
+    if (condicion(nodo.dato)) return nodo.dato;
+    return this._buscarDesde(nodo.siguiente, condicion);
+  }
+
+  // Del más reciente al más antiguo, sin arreglos ni pilas explícitas:
+  // primero se baja hasta el final y se imprime al REGRESAR de cada llamada.
+  imprimirAlReves(salida = console.log, formato = (dato) => dato) {
+    this._imprimirAlRevesDesde(this.cabeza, salida, formato);
+  }
+  _imprimirAlRevesDesde(nodo, salida, formato) {
+    if (nodo === null) return;
+    this._imprimirAlRevesDesde(nodo.siguiente, salida, formato);
+    salida(formato(nodo.dato));
+  }
+
   // O(1)
   estaVacia() {
     return this.tamanio === 0;

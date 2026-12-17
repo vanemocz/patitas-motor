@@ -400,3 +400,65 @@ function precioPaqueteIncorrecto(cat) {
 Correcto: (280.000 + 350.000 + 150.000) × 0,9 = **702.000**. La diferencia es de **$70.200**: los servicios del segundo nivel recibieron el descuento dos veces (0,9 × 0,9 = 0,81, o sea un 19 %).
 
 **Todo Patitas:** la versión incorrecta da **$970.380** contra **$1.170.000** correctos. Dermatología y Cardiología están a 3 niveles de profundidad y reciben 0,9³ = 0,729, o sea un 27,1 % de descuento. El error crece con la profundidad, así que un catálogo más anidado sería todavía más barato por accidente.
+
+---
+
+## MiniReto 11: El historial, de forma recursiva
+
+### Idea: una lista es un nodo seguido de una lista más pequeña
+
+Cada operación tiene un método público que llama a una **auxiliar que recibe un nodo**:
+
+| Método | Auxiliar | Caso base | Reducción | Combinación |
+|---|---|---|---|---|
+| `tamanioRecursivo()` | `_tamanioDesde(nodo)` | `nodo === null` → 0 | `nodo.siguiente` | `1 + resto` |
+| `costoTotalRecursivo()` | `_costoDesde(nodo)` | `null` → 0 | `nodo.siguiente` | `nodo.dato.costo + resto` |
+| `buscarRecursivo(cond)` | `_buscarDesde(nodo, cond)` | `null` → `null`; `cond(dato)` → dato | `nodo.siguiente` | Se devuelve tal cual (retorno temprano) |
+| `imprimirAlReves()` | `_imprimirAlRevesDesde(nodo)` | `null` → no hace nada | `nodo.siguiente` | Imprime **después** de la llamada recursiva |
+
+### ¿Por qué `imprimirAlReves` no necesita arreglos ni pilas?
+
+```
+_imprimir(02/02)                 ← pila: [02/02]
+  _imprimir(15/03)               ← pila: [02/02, 15/03]
+    _imprimir(20/05)             ← pila: [02/02, 15/03, 20/05]
+      _imprimir(null) → return   ← caso base
+    imprime 20/05                ← al regresar, se desapila 20/05
+  imprime 15/03
+imprime 02/02
+```
+
+Cada llamada queda **suspendida** en la pila de llamadas del motor de JavaScript, con su `nodo` guardado, hasta que vuelve la llamada siguiente. Al regresar, los marcos se desapilan en orden LIFO, así que la pila de llamadas cumple el papel de la `Pila` explícita.
+
+### Verificación con Lola, Toby y Mía (`node pruebas/recursiva.js`)
+
+En las tres mascotas, `tamanioRecursivo` = `obtenerTamanio`, `costoTotalRecursivo` = `costoTotal` (275.000 / 265.000 / 280.000), `buscarRecursivo` = `buscar` con 3 condiciones (incluida una sin coincidencia), e `imprimirAlReves` devuelve exactamente el orden inverso de `aArreglo()`.
+
+### Desbordamiento con 100.000 atenciones
+
+```
+tamanioRecursivo(): RangeError: Maximum call stack size exceeded
+Límite aproximado en este equipo (Node v26): ~10.000 nodos
+```
+
+**Causa:** cada llamada recursiva reserva un **marco** en la pila de llamadas (parámetros, variables locales y dirección de retorno), y ese marco no se libera hasta que la llamada siguiente termina. Para n nodos hay n marcos vivos al mismo tiempo: memoria **O(n)**. La pila de V8 tiene un tamaño fijo (alrededor de 1 MB), así que se agota cerca de los 10.000 marcos. JavaScript (V8) no implementa optimización de llamadas de cola, así que reescribir la función en forma "tail-recursive" no lo evita. Las versiones iterativas usan un solo marco y una variable `actual`: memoria **O(1)**. Por eso con 100.000 nodos funcionan sin problema.
+
+### Tabla comparativa
+
+| Operación | Iterativa: tiempo | Iterativa: memoria | Recursiva: tiempo | Recursiva: memoria |
+|---|---|---|---|---|
+| Tamaño | O(1) (atributo `tamanio`), O(n) si se cuenta | O(1) | O(n) | O(n) pila |
+| Costo total | O(n) | O(1) | O(n) | O(n) pila |
+| Buscar | O(n) | O(1) | O(n) | O(n) pila (peor caso) |
+| Imprimir al revés | O(n) | O(n) (arreglo o `Pila` auxiliar) | O(n) | O(n) pila |
+
+### Decisión: versión oficial en el motor
+
+| Operación | Oficial | Justificación |
+|---|---|---|
+| Tamaño | **Atributo `tamanio`** (O(1)) | No hay que recorrer: se mantiene en cada inserción y eliminación |
+| Costo total | **Iterativa** | Mismo tiempo y memoria O(1); no tiene límite de tamaño |
+| Buscar | **Iterativa** | Igual que el costo: la recursiva no aporta nada y puede desbordar |
+| Imprimir al revés | **Recursiva** | Ambas usan O(n) de memoria y la recursiva es la más simple. El historial de una mascota tiene decenas de atenciones, muy lejos del límite de ~10.000. Si el motor llegara a procesar listas masivas, se cambiaría por la versión con `Pila`. |
+
+Las versiones recursivas se conservan en `ListaEnlazada` como material de estudio y para las pruebas de equivalencia.
