@@ -154,3 +154,43 @@ RegistroClinico.historiales (Map)
 | Eliminar la primera | **O(1)** | O(n) (`shift`) | La lista mueve `cabeza`; el arreglo reindexa todo |
 
 **Conclusión:** para un historial donde se agregan atenciones al final, se digitalizan antiguas al inicio y se recorre completo, la lista enlazada es adecuada. Si se necesitara acceso frecuente por posición, el arreglo sería mejor.
+
+---
+
+# Día 2: Pilas y colas
+
+## MiniReto 5: La sala de espera, una cola de turnos
+
+### Traza: encolar Lola, Toby, Mía y desencolar una vez
+
+```
+Inicio            frente → null                      final → null
+encolar(Lola)     frente → [Lola] ← final
+encolar(Toby)     frente → [Lola] → [Toby] ← final
+encolar(Mía)      frente → [Lola] → [Toby] → [Mía] ← final
+desencolar()=Lola frente → [Toby] → [Mía] ← final      ([Lola] queda desconectado)
+```
+
+- `encolar`: el nodo nuevo se enlaza después de `final` y pasa a ser `final`. Si la cola estaba vacía, también es `frente`.
+- `desencolar`: se devuelve el dato de `frente` y `frente` avanza. Si la cola queda vacía, `final` también pasa a `null`. Si ya estaba vacía, devuelve `null` sin error.
+
+### Medición con 100.000 turnos (`node pruebas/cola.js`, Node v26, `console.time`)
+
+| Operación ×100.000 | Cola (nodos) | Arreglo (`push`/`shift`) |
+|---|---|---|
+| Encolar / `push` | ~10 ms | ~2 ms |
+| Desencolar / `shift` | **~1 ms** | **~770 ms** |
+| Sala siempre llena (100.000 en fila): atender uno y recibir otro, ×100.000 | **~3 ms** | **~1.600 ms** |
+
+*(Los tiempos varían entre ejecuciones; lo que importa es el orden de magnitud.)*
+
+### Complejidad y explicación de la diferencia
+
+| Operación | Cola (nodos) | Arreglo |
+|---|---|---|
+| encolar / `push` | O(1) | O(1) amortizado |
+| desencolar / `shift` | **O(1)** | **O(n)** |
+| verFrente / `arr[0]` | O(1) | O(1) |
+| tamanio / `length` | O(1) | O(1) |
+
+`shift()` saca el elemento de la posición 0 y luego **desplaza todos los demás una posición** para que el índice 0 vuelva a estar ocupado: n−1 movimientos por cada llamada. Atender 100.000 turnos cuesta aproximadamente n²/2 movimientos (~5.000 millones). La `Cola` con nodos solo mueve la referencia `frente` al siguiente nodo, sin tocar los demás, así que desencolar es O(1) sin importar cuántos esperen. El `push` del arreglo es algo más rápido que `encolar` porque no crea un objeto `Nodo` por elemento, pero esa ventaja constante es mínima frente al costo de `shift`.
