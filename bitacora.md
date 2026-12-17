@@ -194,3 +194,42 @@ desencolar()=Lola frente → [Toby] → [Mía] ← final      ([Lola] queda desc
 | tamanio / `length` | O(1) | O(1) |
 
 `shift()` saca el elemento de la posición 0 y luego **desplaza todos los demás una posición** para que el índice 0 vuelva a estar ocupado: n−1 movimientos por cada llamada. Atender 100.000 turnos cuesta aproximadamente n²/2 movimientos (~5.000 millones). La `Cola` con nodos solo mueve la referencia `frente` al siguiente nodo, sin tocar los demás, así que desencolar es O(1) sin importar cuántos esperen. El `push` del arreglo es algo más rápido que `encolar` porque no crea un objeto `Nodo` por elemento, pero esa ventaja constante es mínima frente al costo de `shift`.
+
+---
+
+## MiniReto 6: Urgencias primero
+
+### Cálculo manual (antes de programar)
+
+Reglas: un consultorio, 20 min por atención, urgencias antes que generales, FIFO dentro de cada tipo, y solo se atiende a quien ya llegó.
+
+| Reloj (consultorio libre) | Llegaron y esperan | Se atiende | Inicio–Fin | Espera |
+|---|---|---|---|---|
+| 8:00 | Toby(G) | Toby | 8:00–8:20 | 0 |
+| 8:20 | Max(G 8:05), **Luna(U 8:10)**, Simón(G 8:20) | Luna | 8:20–8:40 | 10 |
+| 8:40 | Max, Simón, **Kira(U 8:25)**, Nala(G 8:40) | Kira | 8:40–9:00 | 15 |
+| 9:00 | Max, Simón, Nala, **Rocky(U 9:00)** | Rocky | 9:00–9:20 | 0 |
+| 9:20 | Max, Simón, Nala | Max | 9:20–9:40 | 75 |
+| 9:40 | Simón, Nala | Simón | 9:40–10:00 | 80 |
+| 10:00 | Nala | Nala | 10:00–10:20 | 80 |
+
+- Promedio urgencias: (10 + 15 + 0) / 3 = **8,33 min**
+- Promedio generales: (0 + 75 + 80 + 80) / 4 = **58,75 min**
+
+### Diseño de la simulación (`src/simulacion.js`)
+
+Las horas se convierten a minutos desde la medianoche (8:00 → 480). Las llegadas se guardan en una `Cola` de pendientes y el reloj avanza por eventos:
+
+1. Se registran en `Recepcion` todas las llegadas con `hora <= reloj`.
+2. Si nadie espera, el reloj salta a la siguiente llegada.
+3. Si alguien espera, se llama a `llamarSiguiente()`, se registra la atención y `reloj = fin`.
+
+### Comparación programa vs. cálculo manual
+
+`node src/simulacion.js` produce exactamente el mismo orden, horas y esperas, con promedios 8,33 y 58,75. `pruebas/recepcion.js` lo verifica de forma automática. **Coinciden.**
+
+### Caso delicado analizado: llegadas simultáneas
+
+- **Síntoma posible:** a las 9:00 Rocky (urgencia) llega justo cuando el consultorio queda libre. Si el programa llama al siguiente *antes* de registrar las llegadas de ese minuto, atiende a Max a las 9:00 y Rocky espera hasta las 9:20.
+- **Hipótesis:** el orden de los pasos del bucle importa. La condición de llegada debe ser `<=` y no `<`, y las llegadas deben procesarse antes de llamar.
+- **Corrección aplicada:** el paso 1 registra *todas* las llegadas con `horaLlegada <= reloj` antes del paso 3. Lo mismo aplica a Simón (8:20). Con eso, el resultado coincide con la tabla manual.
