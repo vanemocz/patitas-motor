@@ -233,3 +233,44 @@ Las horas se convierten a minutos desde la medianoche (8:00 → 480). Las llegad
 - **Síntoma posible:** a las 9:00 Rocky (urgencia) llega justo cuando el consultorio queda libre. Si el programa llama al siguiente *antes* de registrar las llegadas de ese minuto, atiende a Max a las 9:00 y Rocky espera hasta las 9:20.
 - **Hipótesis:** el orden de los pasos del bucle importa. La condición de llegada debe ser `<=` y no `<`, y las llegadas deben procesarse antes de llamar.
 - **Corrección aplicada:** el paso 1 registra *todas* las llegadas con `horaLlegada <= reloj` antes del paso 3. Lo mismo aplica a Simón (8:20). Con eso, el resultado coincide con la tabla manual.
+
+---
+
+## MiniReto 7: Deshacer y rehacer, la pila
+
+### Decisión: pila con nodos
+
+`Pila` se construyó con **nodos**: el `tope` es el primer nodo de la cadena. `apilar` crea un nodo que apunta al tope actual; `desapilar` mueve el tope a `tope.siguiente`. Ambas son O(1) **garantizado**, sin redimensionamientos, y reutilizan la clase `Nodo` del Día 1, igual que la `Cola`. Un arreglo con `push`/`pop` también sería O(1) amortizado y válido, pero con nodos todo el motor queda construido sobre la misma pieza.
+
+| Operación | Complejidad |
+|---|---|
+| `apilar`, `desapilar`, `verTope`, `estaVacia`, `tamanio`, `vaciar` | O(1) |
+| `aArreglo` (solo para trazas) | O(n²) por `unshift`, aceptable porque no se usa en producción |
+
+### Diseño del Editor
+
+- Cada acción es un objeto **que describe qué se hizo y cómo revertirlo**:
+  - `{ tipo: "agregar", mascota, atencion, creoHistorial }` → se revierte eliminando esa misma atención (por referencia).
+  - `{ tipo: "eliminar", mascota, atencion, anterior }` → se revierte reinsertando la atención **después de `anterior`** (o al inicio si `anterior` es `null`). Así vuelve a su posición original.
+- `deshacer`: desapila de *deshacer*, revierte y apila en *rehacer*.
+- `rehacer`: desapila de *rehacer*, aplica y apila en *deshacer*.
+- **Regla del editor:** toda acción nueva vacía la pila de rehacer. Un `eliminar` que no encuentra nada no es una acción, así que no se apila ni vacía *rehacer*.
+
+### Traza de la secuencia (`node pruebas/editor.js`)
+
+Pilas escritas del fondo al tope. `+X` = agregar X, `-X` = eliminar X.
+
+| # | Acción | Historial de Lola | Pila deshacer | Pila rehacer |
+|---|---|---|---|---|
+| 1 | agregar A | [A] | [+A] | [] |
+| 2 | agregar B | [A, B] | [+A, +B] | [] |
+| 3 | eliminar A | [B] | [+A, +B, -A] | [] |
+| 4 | deshacer | [A, B] | [+A, +B] | [-A] |
+| 5 | deshacer | [A] | [+A] | [-A, +B] |
+| 6 | rehacer | [A, B] | [+A, +B] | [-A] |
+| 7 | agregar C | [A, B, C] | [+A, +B, +C] | [] ← acción nueva vacía *rehacer* |
+| 8 | rehacer | [A, B, C] | [+A, +B, +C] | [] ← no hace nada |
+
+En el paso 4, A vuelve **al inicio** (era la cabeza), no al final. En el paso 8, `rehacer()` devuelve `null`: el `-A` pendiente se descartó en el paso 7.
+
+Casos borde probados: deshacer y rehacer con pilas vacías no lanzan errores, eliminar algo inexistente no se registra como acción, y deshacer la eliminación de un nodo intermedio lo reinserta en su posición.

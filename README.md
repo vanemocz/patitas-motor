@@ -26,6 +26,7 @@ node pruebas/correcciones.js  # MiniReto 3: búsqueda y eliminación
 node pruebas/cola.js          # MiniReto 5: cola FIFO y medición vs. arreglo
 node src/simulacion.js        # MiniReto 6: simulación de la mañana del sábado
 node pruebas/recepcion.js     # MiniReto 6: simulación vs. cálculo manual
+node pruebas/editor.js        # MiniReto 7: pila y deshacer/rehacer
 ```
 
 El proceso de diseño (diagramas, casos borde y complejidades) está en [`bitacora.md`](bitacora.md).
