@@ -356,3 +356,47 @@ pila: []
 ```
 
 La pila de llamadas nunca supera la profundidad del árbol: la profundidad máxima es 2 marcos para Cirugías y 3 para el catálogo completo.
+
+---
+
+## MiniReto 10: Buscar en profundidad, rutas y paquetes
+
+### Diseño
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| `buscarServicio(cat, nombre)` | El servicio está en `cat.servicios`: se devuelve. Sin subcategorías y sin coincidencia: `null` | Buscar en cada subcategoría | **Retorno temprano:** la primera rama que devuelve algo distinto de `null` termina la búsqueda |
+| `rutaDeServicio(cat, nombre)` → `rutaAux(cat, nombre, ruta)` | Encontrado: `[...ruta, cat.nombre, servicio.nombre]` | `rutaAux(sub, nombre, [...ruta, cat.nombre])` | Igual que buscar: la primera ruta no nula sube intacta |
+| `precioPaquete(cat)` → `sumarPrecios(cat)` | Sin subcategorías: suma de sus precios | `sumarPrecios(sub)` | Suma. El **descuento se aplica una sola vez** en la función principal |
+| `serviciosEnRango(cat, min, max)` | Sin subcategorías: servicios propios filtrados | Llamar sobre cada subcategoría | Concatenar los resultados |
+
+Separar la **auxiliar recursiva** (que suma o acumula la ruta) de la **función principal** (que inicializa la ruta o aplica el descuento) evita que una regla de "una sola vez" se repita en cada nivel.
+
+### Pruebas (primer nivel, nivel más profundo e inexistente)
+
+- `buscarServicio`: "Consulta general" (primer nivel con servicios), "Cardiología" (nivel más profundo) y "Peluquería" → `null`. Con un `Proxy` que registra las categorías visitadas, buscar "Consulta a domicilio" solo visita *Patitas* y *Consultas*: **no sigue recorriendo** después de encontrarlo.
+- `rutaDeServicio(catalogo, "Gata")` → `["Patitas", "Cirugías", "Esterilización", "Gata"]`; `"Peluquería"` → `null`.
+- `precioPaquete(Cirugías)` → 780.000 × 0,9 = **702.000**.
+- `serviciosEnRango(catalogo, 80000, 150000)` → Consulta a domicilio (90.000), Dermatología (110.000), Cardiología (130.000), Con anestesia (150.000) y Triple felina (85.000): **5 servicios** (los límites son inclusivos).
+
+### El error más común: aplicar el descuento en cada llamada recursiva
+
+```js
+function precioPaqueteIncorrecto(cat) {
+  let total = suma de cat.servicios;
+  for (const sub of cat.subcategorias) total += precioPaqueteIncorrecto(sub); // ya viene con descuento
+  return total * 0.9;                                                       // y se descuenta otra vez
+}
+```
+
+**Cirugías:**
+
+| Nivel | Cálculo incorrecto | Resultado |
+|---|---|---|
+| Esterilización | (280.000 + 350.000) × 0,9 | 567.000 |
+| Limpieza dental | 150.000 × 0,9 | 135.000 |
+| Cirugías | (0 + 567.000 + 135.000) × 0,9 | **631.800** |
+
+Correcto: (280.000 + 350.000 + 150.000) × 0,9 = **702.000**. La diferencia es de **$70.200**: los servicios del segundo nivel recibieron el descuento dos veces (0,9 × 0,9 = 0,81, o sea un 19 %).
+
+**Todo Patitas:** la versión incorrecta da **$970.380** contra **$1.170.000** correctos. Dermatología y Cardiología están a 3 niveles de profundidad y reciben 0,9³ = 0,729, o sea un 27,1 % de descuento. El error crece con la profundidad, así que un catálogo más anidado sería todavía más barato por accidente.
