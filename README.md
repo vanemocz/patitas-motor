@@ -16,7 +16,7 @@ Todas las estructuras de datos están escritas **desde cero** en JavaScript, sin
 ## Inicio rápido
 
 ```bash
-git clone https://github.com/<usuario>/patitas-motor.git
+git clone https://github.com/vanemocz/patitas-motor.git
 cd patitas-motor
 node demo.js           # demostración completa en 5 secciones
 node pruebas/todo.js   # pruebas finales: OK / FALLA por estructura
