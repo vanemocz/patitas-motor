@@ -125,3 +125,32 @@ Aunque tengamos la referencia `cola`, en una lista **simplemente** enlazada cada
 6. Insertar después de la cola: `cola` se actualiza.
 
 Después de cada prueba se verifican `cabeza`, `cola`, `tamanio` y el número de nodos alcanzables desde la cabeza (no quedan nodos inalcanzables contados).
+
+---
+
+## MiniReto 4: Patitas v0.1, historiales completos
+
+### Diseño
+
+```
+RegistroClinico.historiales (Map)
+ ├─ "Lola" → [02/02 Vacunación] → [15/03 Control peso] → [20/05 Limpieza] → null
+ ├─ "Toby" → [10/01 Cojera] → [12/01 Radiografía] → [05/04 Vacunación] → null
+ └─ "Mía"  → [18/02 Esterilización] → [25/02 Control posquirúrgico] → null
+```
+
+- `registrarAtencion(mascota, atencion)`: si la mascota no tiene historial se crea una `ListaEnlazada`; luego `agregarAlFinal` (O(1)).
+- Totales esperados: Lola $275.000, Toby $265.000, Mía $280.000.
+- **Última vacunación con `buscar`:** `buscar` devuelve la *primera* coincidencia, que sería la más antigua. Para obtener la más reciente sin usar índices, se arma una lista invertida con `agregarAlInicio` (O(1) por nodo, O(n) total) y se aplica `buscar` sobre ella. Mía no tiene vacunación, así que el reporte dice "sin registro".
+
+### Tabla comparativa: ListaEnlazada vs. arreglo
+
+| Operación | ListaEnlazada (con cabeza y cola) | Arreglo de JS | Explicación |
+|---|---|---|---|
+| Agregar al final | **O(1)** | O(1) amortizado (`push`) | La lista usa `cola`; el arreglo a veces se redimensiona |
+| Agregar al inicio | **O(1)** | O(n) (`unshift`) | El arreglo debe desplazar todos los elementos |
+| Acceder a la atención número k | O(k), O(n) en el peor caso | **O(1)** | La lista debe avanzar nodo por nodo; el arreglo calcula la posición |
+| Buscar | O(n) | O(n) | Ambos revisan elemento por elemento si no están ordenados |
+| Eliminar la primera | **O(1)** | O(n) (`shift`) | La lista mueve `cabeza`; el arreglo reindexa todo |
+
+**Conclusión:** para un historial donde se agregan atenciones al final, se digitalizan antiguas al inicio y se recorre completo, la lista enlazada es adecuada. Si se necesitara acceso frecuente por posición, el arreglo sería mejor.
