@@ -15,9 +15,11 @@ class Recepcion {
   }
 
   // O(1). Devuelve el siguiente turno, o null si la sala está vacía.
+  // Validación de seguridad: con la sala vacía muestra un mensaje y no falla.
   llamarSiguiente() {
     if (!this.urgencias.estaVacia()) return this.urgencias.desencolar();
     if (!this.generales.estaVacia()) return this.generales.desencolar();
+    console.log("  [Recepción] La sala de espera está vacía: no hay a quién llamar.");
     return null;
   }
 

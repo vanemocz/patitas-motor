@@ -46,7 +46,7 @@ class RegistroClinico {
     if (!historial) return null;
     const invertida = new ListaEnlazada();
     historial.recorrer((a) => invertida.agregarAlInicio(a));
-    return invertida.buscar((a) => a.motivo.toLowerCase().includes("vacuna"));
+    return invertida.buscar((a) => /^vacunaci[oó]n/i.test(a.motivo));
   }
 }
 

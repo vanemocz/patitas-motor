@@ -274,3 +274,42 @@ Pilas escritas del fondo al tope. `+X` = agregar X, `-X` = eliminar X.
 En el paso 4, A vuelve **al inicio** (era la cabeza), no al final. En el paso 8, `rehacer()` devuelve `null`: el `-A` pendiente se descartó en el paso 7.
 
 Casos borde probados: deshacer y rehacer con pilas vacías no lanzan errores, eliminar algo inexistente no se registra como acción, y deshacer la eliminación de un nodo intermedio lo reinserta en su posición.
+
+---
+
+## MiniReto 8: Patitas v0.2, la recepción completa
+
+### Integración
+
+```
+llegadas ──► Cola pendientes ──► Recepcion (urgencias: Cola, generales: Cola)
+                                      │ llamarSiguiente()
+                                      ▼
+                                 consultorio (20 min)
+                                      │ atención terminada
+                                      ▼
+                     Editor.agregar(mascota, atencion) ──► Pila deshacer
+                                      │
+                                      ▼
+                RegistroClinico (Map) ──► ListaEnlazada por mascota
+```
+
+- Cada atención terminada se registra en el historial con `Editor.agregar`.
+- **Error simulado:** al terminar la atención de Kira, la recepcionista la registra en el historial de **Luna** (la mascota anterior). El sistema verifica que la última atención del historial de la mascota atendida sea la recién creada. Como no lo es, muestra `[Error]`, llama a `editor.deshacer()` (que la quita del historial de Luna) y la registra en el de Kira: `[Corregido]`.
+- **Validación de seguridad:** `Recepcion.llamarSiguiente()` con la sala vacía imprime `La sala de espera está vacía` y devuelve `null`, sin lanzar errores.
+- Los historiales del Día 1 se conservan: Toby suma su "Control de vacunas" del sábado a sus tres atenciones previas.
+
+### Tabla de estructuras del motor
+
+| Estructura | Principio | Uso en Patitas | Operaciones principales y complejidad |
+|---|---|---|---|
+| `Nodo` | Enlace | Pieza base de lista, cola y pila | crear: O(1) |
+| `ListaEnlazada` | Secuencial | Historial clínico de cada mascota | agregarAlFinal O(1), agregarAlInicio O(1), recorrer O(n), buscar O(n), insertarDespuesDe O(n), eliminar O(n) |
+| `RegistroClinico` (Map + listas) | Índice por clave | Historiales de todas las mascotas | registrarAtencion O(1)*, obtenerHistorial O(1)*, costoTotal O(n), ultimaVacunacion O(n) |
+| `Cola` | FIFO | Sala de espera (pendientes, urgencias, generales) | encolar O(1), desencolar O(1), verFrente O(1), tamanio O(1) |
+| `Recepcion` (2 colas) | FIFO con prioridad | Urgencias antes que generales | registrarLlegada O(1), llamarSiguiente O(1) |
+| `Pila` | LIFO | Pilas de deshacer y rehacer | apilar O(1), desapilar O(1), verTope O(1), vaciar O(1) |
+| `Editor` (2 pilas) | LIFO | Corregir errores de registro | agregar O(1)*, eliminar O(n), deshacer/rehacer O(1) para agregar y O(n) para eliminar** |
+
+\* O(1) promedio por el `Map`.
+\*\* Revertir o reaplicar una acción ejecuta la operación inversa sobre la lista: eliminar una atención por referencia o reinsertarla después de su anterior es O(n). Las operaciones sobre las pilas son O(1).

@@ -24,11 +24,10 @@ const llegadasSabado = [
 
 // Simulación por eventos: el reloj salta a la próxima llegada o al fin de la atención actual.
 // alAtender(turno, inicio, fin) se invoca cada vez que termina una atención.
-function simularManana(llegadas, alAtender = () => {}) {
+function simularManana(llegadas, alAtender = () => {}, recepcion = new Recepcion()) {
   const pendientes = new Cola();
   llegadas.forEach((t) => pendientes.encolar(t));
 
-  const recepcion = new Recepcion();
   const atenciones = [];
   let reloj = pendientes.estaVacia() ? 0 : aMinutos(pendientes.verFrente().horaLlegada);
 
@@ -77,9 +76,73 @@ function imprimirReporteAtencion(atenciones) {
   console.log(`  Espera promedio generales: ${promedioEspera(atenciones, "General").toFixed(2)} min`);
 }
 
-module.exports = { simularManana, promedioEspera, imprimirReporteAtencion, llegadasSabado, aMinutos, aHora, DURACION };
+// MiniReto 8: la mañana completa. Cada atención terminada se registra en el historial
+// a través del Editor. En la atención indicada por `errorEn` la recepcionista se equivoca
+// de mascota; el sistema lo detecta, lo corrige con deshacer y registra la atención correcta.
+function simularMananaCompleta({ registro, editor, llegadas = llegadasSabado, errorEn = null, log = console.log }) {
+  const recepcion = new Recepcion();
+  let anterior = null; // la mascota atendida justo antes (candidata a la confusión)
+  const correcciones = [];
+
+  const atenciones = simularManana(
+    llegadas,
+    (turno, inicio) => {
+      const atencion = {
+        fecha: "Sáb " + aHora(inicio),
+        motivo: turno.motivo,
+        veterinario: turno.tipo === "Urgencia" ? "Urgencias" : "Consulta",
+        costo: 0,
+      };
+      const destino = turno.mascota === errorEn && anterior ? anterior : turno.mascota;
+      editor.agregar(destino, atencion);
+
+      // Verificación: la atención recién registrada debe estar en el historial de quien se atendió.
+      const historial = registro.obtenerHistorial(turno.mascota);
+      const quedoBien = historial !== null && historial.cola !== null && historial.cola.dato === atencion;
+      if (!quedoBien) {
+        log(`  [Error] "${turno.motivo}" de ${turno.mascota} quedó en el historial de ${destino}. Deshaciendo...`);
+        editor.deshacer();
+        editor.agregar(turno.mascota, atencion);
+        log(`  [Corregido] Registrada en el historial de ${turno.mascota}.`);
+        correcciones.push({ mascota: turno.mascota, equivocada: destino });
+      }
+      anterior = turno.mascota;
+    },
+    recepcion
+  );
+  return { atenciones, recepcion, correcciones };
+}
+
+module.exports = {
+  simularManana,
+  simularMananaCompleta,
+  promedioEspera,
+  imprimirReporteAtencion,
+  llegadasSabado,
+  aMinutos,
+  aHora,
+  DURACION,
+};
 
 if (require.main === module) {
-  console.log("=== Patitas: simulación de la mañana del sábado ===");
-  imprimirReporteAtencion(simularManana(llegadasSabado));
+  const RegistroClinico = require("./RegistroClinico");
+  const Editor = require("./Editor");
+  const { cargarRegistro } = require("./datos");
+  const { imprimirReporte } = require("./reporte");
+
+  console.log("=== Patitas v0.2: simulación de la mañana del sábado ===\n");
+  const registro = cargarRegistro(RegistroClinico); // historiales del Día 1 (Lola, Toby, Mía)
+  const editor = new Editor(registro);
+
+  const { atenciones, recepcion } = simularMananaCompleta({ registro, editor, errorEn: "Kira" });
+
+  console.log("\nReporte de atención");
+  imprimirReporteAtencion(atenciones);
+
+  console.log("\nValidación: llamar al siguiente con la sala vacía");
+  const nadie = recepcion.llamarSiguiente();
+  console.log(`  llamarSiguiente() devolvió: ${nadie}`);
+
+  console.log("\nHistoriales actualizados de las mascotas atendidas");
+  imprimirReporte(registro, atenciones.map((a) => a.mascota));
 }
