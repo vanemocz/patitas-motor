@@ -1,7 +1,7 @@
 // MiniReto 7: Pila y Editor. Secuencia de ocho pasos con traza de ambas pilas.
-const Pila = require("../src/Pila");
-const Editor = require("../src/Editor");
-const RegistroClinico = require("../src/RegistroClinico");
+const Pila = require("../src/estructuras/Pila");
+const Editor = require("../src/dominio/Editor");
+const RegistroClinico = require("../src/dominio/RegistroClinico");
 const { verificar, iguales, resumen } = require("./verificar");
 
 console.log("Pila");

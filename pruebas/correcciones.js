@@ -1,5 +1,5 @@
 // MiniReto 3: búsqueda, inserción intermedia y eliminación con casos borde.
-const ListaEnlazada = require("../src/ListaEnlazada");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
 const { verificar, iguales, resumen } = require("./verificar");
 
 function contarNodos(lista) {

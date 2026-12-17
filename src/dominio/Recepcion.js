@@ -1,4 +1,4 @@
-const Cola = require("./Cola");
+const Cola = require("../estructuras/Cola");
 
 // Recepción con dos colas: las urgencias se atienden antes que las consultas
 // generales, y dentro de cada tipo se respeta el orden de llegada (FIFO).

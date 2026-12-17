@@ -1,5 +1,5 @@
 // MiniReto 5: pruebas de la Cola y comparación con un arreglo (push/shift).
-const Cola = require("../src/Cola");
+const Cola = require("../src/estructuras/Cola");
 const { verificar, iguales, resumen } = require("./verificar");
 
 console.log("Traza: encolar Lola, Toby, Mía y desencolar una vez");

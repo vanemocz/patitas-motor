@@ -1,4 +1,4 @@
-const ListaEnlazada = require("./ListaEnlazada");
+const ListaEnlazada = require("../estructuras/ListaEnlazada");
 
 // Índice de historiales: nombre de mascota -> ListaEnlazada de atenciones.
 // Composición: el registro USA listas enlazadas, no hereda de ellas.

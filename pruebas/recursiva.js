@@ -1,7 +1,7 @@
 // MiniReto 11: versiones recursivas vs. iterativas de la ListaEnlazada.
-const ListaEnlazada = require("../src/ListaEnlazada");
-const RegistroClinico = require("../src/RegistroClinico");
-const { cargarRegistro } = require("../src/datos");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
+const RegistroClinico = require("../src/dominio/RegistroClinico");
+const { cargarRegistro } = require("../src/dominio/datos");
 const { verificar, iguales, resumen } = require("./verificar");
 
 const registro = cargarRegistro(RegistroClinico);

@@ -1,5 +1,5 @@
 // MiniReto 2: seis casos de inserción, verificando cabeza, cola y tamanio.
-const ListaEnlazada = require("../src/ListaEnlazada");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
 const { verificar, iguales, resumen } = require("./verificar");
 
 // Cuenta los nodos reales recorriendo la cadena (sin confiar en tamanio).

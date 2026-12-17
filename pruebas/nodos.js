@@ -1,5 +1,5 @@
 // MiniReto 1: tres atenciones de Lola enlazadas a mano y recorridas con while.
-const Nodo = require("../src/Nodo");
+const Nodo = require("../src/estructuras/Nodo");
 
 const formatoPesos = (valor) => "$" + valor.toLocaleString("es-CO");
 

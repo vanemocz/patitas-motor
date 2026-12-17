@@ -1,5 +1,5 @@
-// Simulación de la mañana del sábado. Ejecutar: node src/simulacion.js
-const Cola = require("./Cola");
+// Simulación de la mañana del sábado. Ejecutar: node src/dominio/simulacion.js
+const Cola = require("../estructuras/Cola");
 const Recepcion = require("./Recepcion");
 
 const DURACION = 20; // minutos por atención, un solo consultorio

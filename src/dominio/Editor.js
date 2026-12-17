@@ -1,4 +1,4 @@
-const Pila = require("./Pila");
+const Pila = require("../estructuras/Pila");
 
 // Editor del registro clínico con deshacer y rehacer (patrón de dos pilas).
 // Cada acción se guarda como un objeto que describe qué se hizo y cómo revertirlo:

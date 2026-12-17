@@ -1,8 +1,8 @@
 // MiniReto 8: simulación integrada (recepción + editor + historiales).
-const RegistroClinico = require("../src/RegistroClinico");
-const Editor = require("../src/Editor");
-const { cargarRegistro } = require("../src/datos");
-const { simularMananaCompleta } = require("../src/simulacion");
+const RegistroClinico = require("../src/dominio/RegistroClinico");
+const Editor = require("../src/dominio/Editor");
+const { cargarRegistro } = require("../src/dominio/datos");
+const { simularMananaCompleta } = require("../src/dominio/simulacion");
 const { verificar, iguales, resumen } = require("./verificar");
 
 const registro = cargarRegistro(RegistroClinico);

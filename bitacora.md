@@ -462,3 +462,36 @@ Límite aproximado en este equipo (Node v26): ~10.000 nodos
 | Imprimir al revés | **Recursiva** | Ambas usan O(n) de memoria y la recursiva es la más simple. El historial de una mascota tiene decenas de atenciones, muy lejos del límite de ~10.000. Si el motor llegara a procesar listas masivas, se cambiaría por la versión con `Pila`. |
 
 Las versiones recursivas se conservan en `ListaEnlazada` como material de estudio y para las pruebas de equivalencia.
+
+---
+
+## MiniReto 12: Patitas v1.0, lanzamiento
+
+### Organización final
+
+- `src/estructuras/`: `Nodo`, `ListaEnlazada`, `Cola`, `Pila` (genéricas, no saben nada de mascotas).
+- `src/dominio/`: `RegistroClinico`, `Recepcion`, `Editor`, `catalogo`, `simulacion`, `reporte`, `datos` (la lógica de Patitas, construida sobre las estructuras).
+- `demo.js` en la raíz muestra las 5 secciones: catálogo, simulación con urgencias, deshacer/rehacer, historiales finales y búsqueda con ruta y paquete.
+- `pruebas/todo.js`: suite final con al menos un caso normal y uno borde por estructura (30 pruebas, todas OK).
+- Se verificó que el repositorio se puede clonar y ejecutar desde cero (`git clone` en una carpeta vacía → `node demo.js` y `node pruebas/todo.js` sin errores).
+
+---
+
+# Cierre de la semana: resumen de los 12 MiniRetos
+
+| # | MiniReto | Qué construí | Estructura elegida | Por qué |
+|---|---|---|---|---|
+| 1 | La consulta cero | Clase `Nodo` y tres atenciones de Lola enlazadas a mano | Nodos enlazados | Modela la carpeta de la directora: cada hoja apunta a la siguiente. Descubrí que perder un enlace hace inalcanzable el resto |
+| 2 | Historial como lista | `ListaEnlazada` con `cabeza`, `cola`, `tamanio` | Lista simplemente enlazada con referencia a la cola | Agregar al final (atenciones nuevas) y al inicio (digitalización de papel) en O(1) |
+| 3 | Corregir sin romper | `buscar`, `insertarDespuesDe`, `eliminar` | La misma lista, recorrida con `anterior`/`actual` | Corregir duplicados y olvidos sin cortar la cadena, cubriendo cabeza, cola y lista vacía |
+| 4 | Patitas v0.1 | `RegistroClinico`, reporte y tabla lista vs. arreglo | `Map` de nombre → `ListaEnlazada` | Acceso O(1) al historial de cada mascota; cada historial crece por el final |
+| 5 | Sala de espera | `Cola` con `frente` y `final` | Cola FIFO con nodos | `shift()` de un arreglo es O(n): 770 ms contra 1 ms con 100.000 turnos |
+| 6 | Urgencias primero | `Recepcion` y simulación por eventos | Dos colas (urgencias y generales) | La prioridad se resuelve revisando primero la cola de urgencias, sin perder el orden de llegada dentro de cada tipo |
+| 7 | Deshacer y rehacer | `Pila` y `Editor` | Dos pilas LIFO con nodos | La última acción es la primera en deshacerse; una acción nueva vacía *rehacer* |
+| 8 | Patitas v0.2 | Simulación integrada con corrección de errores | Cola + Pila + Lista + Map | Cada estructura resuelve una parte: turnos (FIFO), correcciones (LIFO), historiales (secuencial) |
+| 9 | Catálogo anidado | `contarServicios`, `listarCatalogo`, `profundidad` | Árbol de objetos + recursión | La profundidad es variable: un ciclo anidado fijo no sirve. La recursión se adapta sola (Oftalmología) |
+| 10 | Rutas y paquetes | `buscarServicio`, `rutaDeServicio`, `precioPaquete`, `serviciosEnRango` | Recursión con retorno temprano y auxiliares | Separar la suma recursiva del descuento evita el error de 631.800 vs. 702.000 |
+| 11 | Historial recursivo | Versiones recursivas de la lista e `imprimirAlReves` | Recursión sobre nodos (caso base `null`) | Es elegante, pero usa O(n) de pila y desborda con ~10.000 nodos; las versiones oficiales son iterativas, salvo imprimir al revés |
+| 12 | Patitas v1.0 | `demo.js`, `pruebas/todo.js`, README de producto | Todas | Integrar y documentar para que otro desarrollador pueda continuar |
+
+**Lección de la semana:** no hay una estructura "mejor" en general, sino una adecuada para cada problema. La pregunta clave fue siempre **por dónde entra y por dónde sale la información**: por el final y en orden (lista), por un extremo y por el otro (cola), por el mismo extremo (pila), o en niveles de profundidad desconocida (árbol con recursión).

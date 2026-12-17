@@ -1,5 +1,5 @@
 // MiniRetos 9 y 10: funciones recursivas sobre el catálogo.
-const cat = require("../src/catalogo");
+const cat = require("../src/dominio/catalogo");
 const { verificar, iguales, resumen } = require("./verificar");
 
 console.log("MiniReto 9: contar, listar y profundidad");

@@ -1,6 +1,6 @@
 // MiniReto 6: la simulación debe coincidir con el cálculo manual de la bitácora.
-const Recepcion = require("../src/Recepcion");
-const { simularManana, promedioEspera, llegadasSabado, aMinutos } = require("../src/simulacion");
+const Recepcion = require("../src/dominio/Recepcion");
+const { simularManana, promedioEspera, llegadasSabado, aMinutos } = require("../src/dominio/simulacion");
 const { verificar, iguales, resumen } = require("./verificar");
 
 console.log("Recepcion");
